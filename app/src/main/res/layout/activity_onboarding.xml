@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/flock_canvas">
+
+    <!-- Step 1: welcome -->
+    <ScrollView
+        android:id="@+id/welcomeSection"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_circle_soft"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_chat"
+                    android:tint="@color/flock_mint_ink" />
+
+                <TextView
+                    style="@style/Flock.Kicker"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="سلام، به فلوک خوش آمدی"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Flock.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="پیام‌ها سر جای خودشان."
+                android:textSize="30sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:lineSpacingExtra="6dp"
+                android:text="گفتگوها را مرتب نگه دار، گروه بساز و تبلیغات ناخواسته را از صندوق اصلی دور کن."
+                android:textColor="@color/flock_ink2"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="26dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="6dp">
+
+                <LinearLayout style="@style/Flock.Row">
+                    <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_inbox" android:tint="@color/flock_mint_ink" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="پوشه برای هر گفتگو" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="چت‌های مهم را در دسته‌بندی دلخواهت نگه دار." android:textColor="@color/flock_muted" android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout style="@style/Flock.Row">
+                    <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_group" android:tint="@color/flock_mint_ink" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="پیام گروهی، ساده و سریع" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="چند مخاطب را انتخاب کن و یک‌جا پیام بده." android:textColor="@color/flock_muted" android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout style="@style/Flock.Row">
+                    <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_shield" android:tint="@color/flock_mint_ink" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="فیلتر هوشمند تبلیغات" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="پیام‌های تبلیغاتی به پوشه هرزنامه می‌روند." android:textColor="@color/flock_muted" android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout style="@style/Flock.Row">
+                    <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_bell" android:tint="@color/flock_mint_ink" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="اعلان فقط برای چیزهای مهم" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="برای پیام‌های تبلیغاتی اعلانی دریافت نمی‌کنی." android:textColor="@color/flock_muted" android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout style="@style/Flock.Row">
+                    <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_lock" android:tint="@color/flock_mint_ink" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="حریم خصوصی در کنترل تو" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="تنظیمات امنیت و اعلان‌ها همیشه در دسترس‌اند." android:textColor="@color/flock_muted" android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/btnStart"
+                style="@style/Flock.PrimaryButton"
+                android:layout_marginTop="28dp"
+                android:text="ورود به فلوک" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Step 2: profile -->
+    <ScrollView
+        android:id="@+id/setupSection"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <TextView
+                style="@style/Flock.Kicker"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="قدم آخر"
+                android:textSize="13sp" />
+
+            <TextView
+                style="@style/Flock.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="خودت را معرفی کن"
+                android:textSize="28sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="یک شناسه و یک نام انتخاب کن. شماره‌ات خودکار از سیم‌کارت خوانده می‌شود."
+                android:textColor="@color/flock_ink2"
+                android:textSize="14sp" />
+
+            <TextView style="@style/Flock.Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="نام" />
+            <EditText
+                android:id="@+id/inputName"
+                style="@style/Flock.Input"
+                android:hint="نام خود را وارد کنید"
+                android:inputType="textPersonName"
+                android:maxLength="40" />
+
+            <TextView style="@style/Flock.Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="شناسه (انگلیسی، بدون فاصله)" />
+            <EditText
+                android:id="@+id/inputId"
+                style="@style/Flock.Input"
+                android:digits="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
+                android:hint="username"
+                android:inputType="textNoSuggestions"
+                android:layoutDirection="ltr"
+                android:maxLength="20"
+                android:textAlignment="viewStart" />
+
+            <TextView style="@style/Flock.Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="شماره تلفن" />
+            <EditText
+                android:id="@+id/inputPhone"
+                style="@style/Flock.Input"
+                android:hint="۰۹۱۲۱۲۳۴۵۶۷"
+                android:inputType="phone"
+                android:layoutDirection="ltr"
+                android:maxLength="16"
+                android:textAlignment="viewStart" />
+
+            <TextView
+                android:id="@+id/phoneHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/flock_muted"
+                android:textSize="12sp" />
+
+            <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/btnFinish"
+                style="@style/Flock.PrimaryButton"
+                android:layout_marginTop="28dp"
+                android:text="ثبت و ادامه" />
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

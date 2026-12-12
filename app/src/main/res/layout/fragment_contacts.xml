@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingTop="18dp"
+    android:paddingEnd="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView style="@style/Flock.Kicker" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="مخاطب های تو" />
+            <TextView style="@style/Flock.Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="مخاطبین" />
+        </LinearLayout>
+        <ImageView
+            android:id="@+id/btnAddContact"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_compose"
+            android:padding="13dp"
+            android:src="@drawable/ic_person_add"
+            android:tint="#FFFFFF" />
+    </LinearLayout>
+
+    <!-- shown while the contacts permission is missing -->
+    <LinearLayout
+        android:id="@+id/permCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/bg_notice"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:visibility="gone">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="دسترسی به مخاطبین" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:lineSpacingExtra="4dp" android:text="برای نمایش مخاطبین گوشی در فلوک، اجازه خواندن دفترچه تلفن لازم است. اطلاعات فقط روی همین گوشی می‌ماند." android:textColor="@color/flock_ink2" android:textSize="12sp" />
+        <TextView android:id="@+id/btnGrant" style="@style/Flock.PrimaryButton" android:layout_marginTop="12dp" android:minHeight="46dp" android:text="اجازه دسترسی" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/bg_search"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
+        <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_search" android:tint="@color/flock_muted" />
+        <EditText
+            android:id="@+id/searchContacts"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@null"
+            android:hint="نام یا شماره را جستجو کن..."
+            android:inputType="text"
+            android:maxLines="1"
+            android:textColor="@color/flock_ink"
+            android:textColorHint="@color/flock_quiet"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/btnNewGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_card"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="12dp">
+        <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_group" android:tint="@color/flock_mint_ink" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="گروه جدید" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="پیام به چند نفر" android:textColor="@color/flock_muted" android:textSize="12sp" />
+        </LinearLayout>
+        <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_left" android:tint="@color/flock_quiet" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="4dp"
+        android:orientation="horizontal">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="همه مخاطبین" android:textColor="@color/flock_ink" android:textSize="16sp" android:textStyle="bold" />
+        <TextView android:id="@+id/contactCount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/flock_muted" android:textSize="12sp" />
+    </LinearLayout>
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/contactList"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="12dp" />
+        <TextView
+            android:id="@+id/contactsEmpty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="مخاطبی پیدا نشد"
+            android:textColor="@color/flock_muted"
+            android:textSize="14sp"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

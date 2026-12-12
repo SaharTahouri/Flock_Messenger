@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="flock_canvas">#F5F7F5</color>
+    <color name="flock_paper">#FFFFFF</color>
+    <color name="flock_paper2">#EDF1EE</color>
+    <color name="flock_ink">#1B211E</color>
+    <color name="flock_ink2">#4B5550</color>
+    <color name="flock_muted">#84908A</color>
+    <color name="flock_quiet">#A3ADA7</color>
+    <color name="flock_line">#E8EDE9</color>
+    <color name="flock_line2">#DCE5DF</color>
+    <color name="flock_accent">#48B99A</color>
+    <color name="flock_accent_soft">#E6F5EF</color>
+    <color name="flock_mint_strong">#35A985</color>
+    <color name="flock_mint_ink">#24795F</color>
+    <color name="flock_danger">#AA5A55</color>
+    <color name="flock_bubble_out">#E3F4EC</color>
+    <color name="flock_g_mint">#E4F0E9</color>
+    <color name="flock_g_lilac">#ECE8F5</color>
+    <color name="flock_g_peach">#F5E9E1</color>
+    <color name="flock_g_blue">#E6EEF4</color>
+    <color name="flock_g_yellow">#F3F0DF</color>
+    <color name="flock_chart_recv">#8AA7D8</color>
+</resources>
