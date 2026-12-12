@@ -1,0 +1,272 @@
+name: Android CI/CD
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build:
+    name: Test and export Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      signed: ${{ steps.sign.outputs.signed }}
+      sdk: ${{ steps.sdk.outputs.api }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 21 for Android SDK tools
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK and command-line tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+
+      - name: Resolve and install compatible Android SDK
+        id: sdk
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v sdkmanager
+          sdkmanager --version
+          # Include stable, beta, dev and canary repository channels.
+          sdkmanager --list --channel=3 > "$RUNNER_TEMP/flock-sdk-packages.txt"
+          sdk_available() {
+            [[ -f "$ANDROID_HOME/platforms/android-$1/android.jar" ]] ||
+              awk -F '|' -v wanted="platforms;android-$1" '
+                { gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1) }
+                $1 == wanted { found=1 }
+                END { exit !found }
+              ' "$RUNNER_TEMP/flock-sdk-packages.txt"
+          }
+          if sdk_available 37; then
+            api=37
+          elif sdk_available 36; then
+            api=36
+            echo '::warning::API 37 not listed by sdkmanager. Building a compatibility export with compileSdk and targetSdk 36.'
+          else
+            echo '::error::Neither API 37 nor API 36 was found in the SDK repository.'
+            grep -E 'platforms;android-' "$RUNNER_TEMP/flock-sdk-packages.txt" || true
+            exit 1
+          fi
+          if [[ ! -f "$ANDROID_HOME/platforms/android-$api/android.jar" ]]; then
+            sdkmanager --install --channel=3 "platforms;android-$api"
+          fi
+          test -f "$ANDROID_HOME/platforms/android-$api/android.jar"
+          if [[ "$api" == 36 ]]; then
+            python3 - <<'PYTHON'
+          from pathlib import Path
+          import re
+          path = Path("app/build.gradle.kts")
+          original = path.read_text()
+          updated, compile_count = re.subn(r"(\bversion\s*=\s*release\()37(\))", r"\g<1>36\g<2>", original)
+          updated, target_count = re.subn(r"(\btargetSdk\s*=\s*)37\b", r"\g<1>36", updated)
+          if (compile_count, target_count) != (1, 1):
+              raise SystemExit("Expected one compileSdk and one targetSdk declaration for API 37; inspect app/build.gradle.kts.")
+          path.write_text(updated)
+          PYTHON
+            git diff -- app/build.gradle.kts
+          fi
+          echo "api=$api" >> "$GITHUB_OUTPUT"
+          echo "ANDROID_EXPORT_API=$api" >> "$GITHUB_ENV"
+          echo "### Android export SDK: API $api" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up Java 25 for Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Verify and repair Gradle 9.1.0 distribution checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          properties=gradle/wrapper/gradle-wrapper.properties
+          old='bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01'
+          candidate='a17ddd85a26b6a7f5ddb71ff8b05fc5104c0202c6e64782429790c933686c806'
+          expected_url='distributionUrl=https\://services.gradle.org/distributions/gradle-9.1.0-bin.zip'
+          grep -Fxq "$expected_url" "$properties" || {
+            echo '::error::Unexpected Gradle distribution URL. Review the wrapper configuration.'
+            exit 1
+          }
+          official=$(curl --fail --silent --show-error --location \
+            --proto '=https' --proto-redir '=https' --retry 3 \
+            'https://services.gradle.org/distributions/gradle-9.1.0-bin.zip.sha256' | tr -d '[:space:]')
+          if [[ "$official" != "$candidate" ]]; then
+            echo '::error::Official Gradle checksum does not match the candidate. Refusing to modify verification.'
+            exit 1
+          fi
+          current=$(sed -n 's/^distributionSha256Sum=//p' "$properties")
+          if [[ "$current" == "$old" ]]; then
+            sed -i "s/^distributionSha256Sum=$old$/distributionSha256Sum=$official/" "$properties"
+            echo '::notice::Repaired the known incorrect Gradle checksum in the CI checkout after independent verification.'
+          elif [[ "$current" != "$official" ]]; then
+            echo '::error::Unexpected pinned Gradle checksum; review manually.'
+            exit 1
+          fi
+          grep -Fxq "distributionSha256Sum=$official" "$properties"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+      - name: Verify Gradle wrapper
+        shell: bash
+        run: |
+          chmod +x gradlew
+          ./gradlew --version
+
+      - name: Run unit tests and Android lint
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug --stacktrace
+
+      - name: Build debug APK, release APK and release AAB
+        run: ./gradlew :app:assembleDebug :app:assembleRelease :app:bundleRelease --stacktrace
+
+      - name: Collect Android exports
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/Flock-debug.apk
+          cp app/build/outputs/apk/release/app-release-unsigned.apk dist/Flock-release-unsigned.apk
+          cp app/build/outputs/bundle/release/app-release.aab dist/Flock-release-unsigned.aab
+          printf 'compileSdk=%s\ntargetSdk=%s\n' "$ANDROID_EXPORT_API" "$ANDROID_EXPORT_API" > dist/BUILD-INFO.txt
+
+      - name: Sign release exports (version tags only)
+        id: sign
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$KEYSTORE_BASE64" && -z "$KEYSTORE_PASSWORD" && -z "$KEY_ALIAS" && -z "$KEY_PASSWORD" ]]; then
+            echo 'signed=false' >> "$GITHUB_OUTPUT"
+            echo '::notice::No release signing credentials; the GitHub release will be a debug prerelease.'
+            exit 0
+          fi
+          if [[ -z "$KEYSTORE_BASE64" || -z "$KEYSTORE_PASSWORD" || -z "$KEY_ALIAS" || -z "$KEY_PASSWORD" ]]; then
+            echo '::error::Configure all four ANDROID signing secrets or leave all four unset.'
+            exit 1
+          fi
+
+          umask 077
+          keystore=$(mktemp "$RUNNER_TEMP/flock-keystore.XXXXXX")
+          aligned=$(mktemp "$RUNNER_TEMP/flock-aligned.XXXXXX.apk")
+          trap 'rm -f "$keystore" "$aligned"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+
+          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          [[ -n "$apksigner" && -x "$apksigner" ]]
+          build_tools=$(dirname "$apksigner")
+          "$build_tools/zipalign" -P 16 -f 4 dist/Flock-release-unsigned.apk "$aligned"
+          "$apksigner" sign --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out dist/Flock-release.apk "$aligned"
+          "$apksigner" verify --verbose --print-certs dist/Flock-release.apk
+          rm -f dist/Flock-release.apk.idsig
+
+          jarsigner -keystore "$keystore" -storepass:env KEYSTORE_PASSWORD \
+            -keypass:env KEY_PASSWORD -signedjar dist/Flock-release.aab \
+            dist/Flock-release-unsigned.aab "$KEY_ALIAS"
+          jarsigner -verify dist/Flock-release.aab
+          echo 'signed=true' >> "$GITHUB_OUTPUT"
+
+      - name: Generate SHA-256 checksums
+        working-directory: dist
+        run: sha256sum -- *.apk *.aab BUILD-INFO.txt > SHA256SUMS.txt
+
+      - name: Upload Android exports
+        uses: actions/upload-artifact@v4
+        with:
+          name: Flock-Android-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Flock-Android-reports-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            app/build/reports/tests/
+            app/build/reports/lint-results-debug.*
+            app/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  release:
+    name: Publish GitHub release
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download Android exports
+        uses: actions/download-artifact@v4
+        with:
+          name: Flock-Android-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist
+
+      - name: Verify build artifacts
+        working-directory: dist
+        run: sha256sum --check SHA256SUMS.txt
+
+      - name: Publish APK and AAB to GitHub Releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          SIGNED: ${{ needs.build.outputs.signed }}
+          SDK: ${{ needs.build.outputs.sdk }}
+        run: |
+          set -euo pipefail
+          cd dist
+          flags=()
+          if [[ "$SIGNED" == 'true' ]]; then
+            files=(Flock-release.apk Flock-release.aab)
+            # Treat tags such as v1.2.0-beta.1 as prereleases as well.
+            if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
+            notes='Signed Android APK and App Bundle.'
+          else
+            files=(Flock-debug.apk)
+            flags+=(--prerelease)
+            notes='Debug-signed APK for testing. Not a production release; the CI signing key may change between builds.'
+          fi
+          if [[ "$SDK" != '37' ]]; then
+            # A fallback build must not be presented as a production API 37 release.
+            if [[ " ${flags[*]} " != *' --prerelease '* ]]; then flags+=(--prerelease); fi
+            notes="$notes Compatibility export: compileSdk and targetSdk API $SDK, not API 37."
+          else
+            notes="$notes Built with compileSdk and targetSdk API $SDK."
+          fi
+          sha256sum -- "${files[@]}" BUILD-INFO.txt > RELEASE-SHA256SUMS.txt
+          # A release for an existing tag is never silently overwritten.
+          gh release create "$TAG" --verify-tag --title "Flock $TAG" \
+            --generate-notes --notes "$notes" "${flags[@]}" \
+            "${files[@]}" BUILD-INFO.txt RELEASE-SHA256SUMS.txt
