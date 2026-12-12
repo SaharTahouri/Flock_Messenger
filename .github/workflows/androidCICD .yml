@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 45
     outputs:
       signed: ${{ steps.sign.outputs.signed }}
+      sdk: ${{ steps.sdk.outputs.api }}
 
     steps:
       - name: Checkout
@@ -37,15 +38,56 @@ jobs:
       - name: Set up Android SDK and command-line tools
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-37'
+          packages: 'platform-tools'
 
-      - name: Verify Android SDK 37
+      - name: Resolve and install compatible Android SDK
+        id: sdk
         shell: bash
         run: |
           set -euo pipefail
           command -v sdkmanager
           sdkmanager --version
-          test -f "$ANDROID_HOME/platforms/android-37/android.jar"
+          # Include stable, beta, dev and canary repository channels.
+          sdkmanager --list --channel=3 > "$RUNNER_TEMP/flock-sdk-packages.txt"
+          sdk_available() {
+            [[ -f "$ANDROID_HOME/platforms/android-$1/android.jar" ]] ||
+              awk -F '|' -v wanted="platforms;android-$1" '
+                { gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1) }
+                $1 == wanted { found=1 }
+                END { exit !found }
+              ' "$RUNNER_TEMP/flock-sdk-packages.txt"
+          }
+          if sdk_available 37; then
+            api=37
+          elif sdk_available 36; then
+            api=36
+            echo '::warning::API 37 not listed by sdkmanager. Building a compatibility export with compileSdk and targetSdk 36.'
+          else
+            echo '::error::Neither API 37 nor API 36 was found in the SDK repository.'
+            grep -E 'platforms;android-' "$RUNNER_TEMP/flock-sdk-packages.txt" || true
+            exit 1
+          fi
+          if [[ ! -f "$ANDROID_HOME/platforms/android-$api/android.jar" ]]; then
+            sdkmanager --install --channel=3 "platforms;android-$api"
+          fi
+          test -f "$ANDROID_HOME/platforms/android-$api/android.jar"
+          if [[ "$api" == 36 ]]; then
+            python3 - <<'PYTHON'
+          from pathlib import Path
+          import re
+          path = Path("app/build.gradle.kts")
+          original = path.read_text()
+          updated, compile_count = re.subn(r"(\bversion\s*=\s*release\()37(\))", r"\g<1>36\g<2>", original)
+          updated, target_count = re.subn(r"(\btargetSdk\s*=\s*)37\b", r"\g<1>36", updated)
+          if (compile_count, target_count) != (1, 1):
+              raise SystemExit("Expected one compileSdk and one targetSdk declaration for API 37; inspect app/build.gradle.kts.")
+          path.write_text(updated)
+          PYTHON
+            git diff -- app/build.gradle.kts
+          fi
+          echo "api=$api" >> "$GITHUB_OUTPUT"
+          echo "ANDROID_EXPORT_API=$api" >> "$GITHUB_ENV"
+          echo "### Android export SDK: API $api" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Set up Java 25 for Gradle
         uses: actions/setup-java@v4
@@ -77,6 +119,7 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk dist/Flock-debug.apk
           cp app/build/outputs/apk/release/app-release-unsigned.apk dist/Flock-release-unsigned.apk
           cp app/build/outputs/bundle/release/app-release.aab dist/Flock-release-unsigned.aab
+          printf 'compileSdk=%s\ntargetSdk=%s\n' "$ANDROID_EXPORT_API" "$ANDROID_EXPORT_API" > dist/BUILD-INFO.txt
 
       - name: Sign release exports (version tags only)
         id: sign
@@ -123,7 +166,7 @@ jobs:
 
       - name: Generate SHA-256 checksums
         working-directory: dist
-        run: sha256sum -- *.apk *.aab > SHA256SUMS.txt
+        run: sha256sum -- *.apk *.aab BUILD-INFO.txt > SHA256SUMS.txt
 
       - name: Upload Android exports
         uses: actions/upload-artifact@v4
@@ -171,6 +214,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
           SIGNED: ${{ needs.build.outputs.signed }}
+          SDK: ${{ needs.build.outputs.sdk }}
         run: |
           set -euo pipefail
           cd dist
@@ -185,8 +229,15 @@ jobs:
             flags+=(--prerelease)
             notes='Debug-signed APK for testing. Not a production release; the CI signing key may change between builds.'
           fi
-          sha256sum -- "${files[@]}" > RELEASE-SHA256SUMS.txt
+          if [[ "$SDK" != '37' ]]; then
+            # A fallback build must not be presented as a production API 37 release.
+            if [[ " ${flags[*]} " != *' --prerelease '* ]]; then flags+=(--prerelease); fi
+            notes="$notes Compatibility export: compileSdk and targetSdk API $SDK, not API 37."
+          else
+            notes="$notes Built with compileSdk and targetSdk API $SDK."
+          fi
+          sha256sum -- "${files[@]}" BUILD-INFO.txt > RELEASE-SHA256SUMS.txt
           # A release for an existing tag is never silently overwritten.
           gh release create "$TAG" --verify-tag --title "Flock $TAG" \
             --generate-notes --notes "$notes" "${flags[@]}" \
-            "${files[@]}" RELEASE-SHA256SUMS.txt
+            "${files[@]}" BUILD-INFO.txt RELEASE-SHA256SUMS.txt
