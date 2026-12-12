@@ -1,0 +1,176 @@
+name: Android CI/CD
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build:
+    name: Test and export Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      signed: ${{ steps.sign.outputs.signed }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+      - name: Install Android SDK 37
+        shell: bash
+        run: |
+          # Ignore yes's SIGPIPE once sdkmanager has finished reading licenses.
+          (set +o pipefail; yes | sdkmanager --licenses)
+          sdkmanager --install 'platforms;android-37' 'platform-tools'
+          chmod +x gradlew
+          ./gradlew --version
+
+      - name: Run unit tests and Android lint
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug --stacktrace
+
+      - name: Build debug APK, release APK and release AAB
+        run: ./gradlew :app:assembleDebug :app:assembleRelease :app:bundleRelease --stacktrace
+
+      - name: Collect Android exports
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/Flock-debug.apk
+          cp app/build/outputs/apk/release/app-release-unsigned.apk dist/Flock-release-unsigned.apk
+          cp app/build/outputs/bundle/release/app-release.aab dist/Flock-release-unsigned.aab
+
+      - name: Sign release exports (version tags only)
+        id: sign
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$KEYSTORE_BASE64" && -z "$KEYSTORE_PASSWORD" && -z "$KEY_ALIAS" && -z "$KEY_PASSWORD" ]]; then
+            echo 'signed=false' >> "$GITHUB_OUTPUT"
+            echo '::notice::No release signing credentials; the GitHub release will be a debug prerelease.'
+            exit 0
+          fi
+          if [[ -z "$KEYSTORE_BASE64" || -z "$KEYSTORE_PASSWORD" || -z "$KEY_ALIAS" || -z "$KEY_PASSWORD" ]]; then
+            echo '::error::Configure all four ANDROID signing secrets or leave all four unset.'
+            exit 1
+          fi
+
+          umask 077
+          keystore=$(mktemp "$RUNNER_TEMP/flock-keystore.XXXXXX")
+          aligned=$(mktemp "$RUNNER_TEMP/flock-aligned.XXXXXX.apk")
+          trap 'rm -f "$keystore" "$aligned"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+
+          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          [[ -n "$apksigner" && -x "$apksigner" ]]
+          build_tools=$(dirname "$apksigner")
+          "$build_tools/zipalign" -P 16 -f 4 dist/Flock-release-unsigned.apk "$aligned"
+          "$apksigner" sign --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out dist/Flock-release.apk "$aligned"
+          "$apksigner" verify --verbose --print-certs dist/Flock-release.apk
+          rm -f dist/Flock-release.apk.idsig
+
+          jarsigner -keystore "$keystore" -storepass:env KEYSTORE_PASSWORD \
+            -keypass:env KEY_PASSWORD -signedjar dist/Flock-release.aab \
+            dist/Flock-release-unsigned.aab "$KEY_ALIAS"
+          jarsigner -verify dist/Flock-release.aab
+          echo 'signed=true' >> "$GITHUB_OUTPUT"
+
+      - name: Generate SHA-256 checksums
+        working-directory: dist
+        run: sha256sum -- *.apk *.aab > SHA256SUMS.txt
+
+      - name: Upload Android exports
+        uses: actions/upload-artifact@v4
+        with:
+          name: Flock-Android-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Flock-Android-reports-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            app/build/reports/tests/
+            app/build/reports/lint-results-debug.*
+            app/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  release:
+    name: Publish GitHub release
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download Android exports
+        uses: actions/download-artifact@v4
+        with:
+          name: Flock-Android-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist
+
+      - name: Verify build artifacts
+        working-directory: dist
+        run: sha256sum --check SHA256SUMS.txt
+
+      - name: Publish APK and AAB to GitHub Releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          SIGNED: ${{ needs.build.outputs.signed }}
+        run: |
+          set -euo pipefail
+          cd dist
+          flags=()
+          if [[ "$SIGNED" == 'true' ]]; then
+            files=(Flock-release.apk Flock-release.aab)
+            # Treat tags such as v1.2.0-beta.1 as prereleases as well.
+            if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
+            notes='Signed Android APK and App Bundle.'
+          else
+            files=(Flock-debug.apk)
+            flags+=(--prerelease)
+            notes='Debug-signed APK for testing. Not a production release; the CI signing key may change between builds.'
+          fi
+          sha256sum -- "${files[@]}" > RELEASE-SHA256SUMS.txt
+          # A release for an existing tag is never silently overwritten.
+          gh release create "$TAG" --verify-tag --title "Flock $TAG" \
+            --generate-notes --notes "$notes" "${flags[@]}" \
+            "${files[@]}" RELEASE-SHA256SUMS.txt
