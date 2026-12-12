@@ -16,6 +16,7 @@ import com.flock.app.R;
 import com.flock.app.data.Db;
 import com.flock.app.util.ContactsImporter;
 import com.flock.app.util.Perms;
+import com.flock.app.util.SmsImporter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,9 +30,7 @@ public class MainActivity extends BaseActivity {
     private final int[] textIds = {R.id.navHomeText, R.id.navSettingsText, R.id.navProfileText, R.id.navContactsText};
 
     private final ActivityResultLauncher<String[]> firstRunPerms =
-            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
-                if (Perms.hasContacts(this)) ContactsImporter.importDevice(this, null);
-            });
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> afterPermissions());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,18 +56,32 @@ public class MainActivity extends BaseActivity {
         outState.putInt("tab", current);
     }
 
-    /** First launch: asks for contacts (and notifications on Android 13+). */
+    /**
+     * Asks for contacts, notifications and SMS (read + receive) in ONE dialog sequence.
+     * Each group is asked only once, so a denial never turns into nagging.
+     */
     private void askFirstRunPermissions(Db db) {
-        if (db.settings.permsAsked) {
-            if (Perms.hasContacts(this)) ContactsImporter.importDevice(this, null);
-            return;
-        }
-        db.settings.permsAsked = true;
-        db.save();
         List<String> need = new ArrayList<>();
-        if (!Perms.hasContacts(this)) need.add(Manifest.permission.READ_CONTACTS);
-        if (Build.VERSION.SDK_INT >= 33 && !Perms.hasNotifications(this)) need.add(Manifest.permission.POST_NOTIFICATIONS);
-        if (!need.isEmpty()) firstRunPerms.launch(need.toArray(new String[0]));
+        if (!db.settings.permsAsked) {
+            db.settings.permsAsked = true;
+            if (!Perms.hasContacts(this)) need.add(Manifest.permission.READ_CONTACTS);
+            if (Build.VERSION.SDK_INT >= 33 && !Perms.hasNotifications(this)) need.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        if (!db.settings.smsPermAsked) {
+            db.settings.smsPermAsked = true;
+            if (!Perms.hasReadSms(this)) need.add(Manifest.permission.READ_SMS);
+            if (!Perms.hasReceiveSms(this)) need.add(Manifest.permission.RECEIVE_SMS);
+        }
+        db.save();
+        if (need.isEmpty()) afterPermissions();
+        else firstRunPerms.launch(need.toArray(new String[0]));
+    }
+
+    /** Runs after the permission dialogs (or immediately when nothing had to be asked). */
+    private void afterPermissions() {
+        if (Perms.hasContacts(this)) ContactsImporter.importDevice(this, null);
+        Db db = Db.get(this);
+        if (Perms.hasReadSms(this) && !db.settings.smsImported) SmsImporter.importAll(this, null);
     }
 
     public void select(int tab) {

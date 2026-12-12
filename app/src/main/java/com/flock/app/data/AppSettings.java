@@ -16,6 +16,10 @@ public class AppSettings {
     /** Notification channel id. A new id is generated every time the sound changes. */
     public String channelId = "flock_msgs_1";
     public boolean permsAsked = false;
+    /** SMS permissions were requested once (never nag again after a denial). */
+    public boolean smsPermAsked = false;
+    /** The existing SMS inbox/sent box was imported once. */
+    public boolean smsImported = false;
 
     public JSONObject toJson() throws JSONException {
         JSONObject o = new JSONObject();
@@ -26,6 +30,8 @@ public class AppSettings {
         o.put("soundTitle", soundTitle);
         o.put("channelId", channelId);
         o.put("permsAsked", permsAsked);
+        o.put("smsPermAsked", smsPermAsked);
+        o.put("smsImported", smsImported);
         return o;
     }
 
@@ -39,6 +45,8 @@ public class AppSettings {
         s.soundTitle = o.optString("soundTitle", "پیش‌فرض سیستم");
         s.channelId = o.optString("channelId", "flock_msgs_1");
         s.permsAsked = o.optBoolean("permsAsked", false);
+        s.smsPermAsked = o.optBoolean("smsPermAsked", false);
+        s.smsImported = o.optBoolean("smsImported", false);
         return s;
     }
 }

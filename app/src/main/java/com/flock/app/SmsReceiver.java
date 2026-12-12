@@ -29,7 +29,11 @@ public class SmsReceiver extends BroadcastReceiver {
             sb.append(part.getMessageBody());
         }
         for (Map.Entry<String, StringBuilder> e : bySender.entrySet()) {
-            IncomingHandler.handle(context, e.getKey(), e.getValue().toString());
+            try {
+                IncomingHandler.handle(context, e.getKey(), e.getValue().toString());
+            } catch (Throwable t) {
+                android.util.Log.e("FlockSms", "failed to handle incoming SMS", t);
+            }
         }
     }
 }

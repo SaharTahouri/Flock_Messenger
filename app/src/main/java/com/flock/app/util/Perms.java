@@ -25,6 +25,14 @@ public class Perms {
         return has(c, Manifest.permission.SEND_SMS);
     }
 
+    public static boolean hasReadSms(Context c) {
+        return has(c, Manifest.permission.READ_SMS);
+    }
+
+    public static boolean hasReceiveSms(Context c) {
+        return has(c, Manifest.permission.RECEIVE_SMS);
+    }
+
     public static boolean hasLocation(Context c) {
         return has(c, Manifest.permission.ACCESS_FINE_LOCATION)
                 || has(c, Manifest.permission.ACCESS_COARSE_LOCATION);
