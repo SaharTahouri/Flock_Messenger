@@ -17,6 +17,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
+import com.flock.app.MainActivity;
 import com.flock.app.R;
 import com.flock.app.data.Db;
 import com.flock.app.data.Profile;
@@ -115,8 +116,8 @@ public class ProfileFragment extends Fragment {
             return;
         }
 
-        try (InputStream input = requireContext().getResources().openRawResource(R.drawable.flock_invitation);
-             OutputStream output = requireContext().getContentResolver().openOutputStream(imageUri)) {
+        try (InputStream input = requireContext().getResources().openRawResource(R.raw.flock_invitation);
+            OutputStream output = requireContext().getContentResolver().openOutputStream(imageUri)) {
 
             if (output == null) throw new Exception("Output stream unavailable");
 
