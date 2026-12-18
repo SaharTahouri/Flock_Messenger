@@ -2,9 +2,14 @@ package com.flock.app.ui;
 
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,7 +22,6 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
-import com.flock.app.MainActivity;
 import com.flock.app.R;
 import com.flock.app.data.Db;
 import com.flock.app.data.Profile;
@@ -25,12 +29,8 @@ import com.flock.app.util.Avatars;
 import com.flock.app.util.Fa;
 import com.flock.app.util.Ui;
 
-import android.content.ContentValues;
-import android.os.Environment;
-import android.provider.MediaStore;
-import java.io.OutputStream;
 import java.io.InputStream;
-import android.net.Uri;
+import java.io.OutputStream;
 
 public class ProfileFragment extends Fragment {
     private Db db;
@@ -46,7 +46,8 @@ public class ProfileFragment extends Fragment {
     public void onViewCreated(@NonNull View v, @Nullable Bundle state) {
         root = v;
         db = Db.get(requireContext());
-        v.findViewById(R.id.btnSettings).setOnClickListener(x -> ((MainActivity) requireActivity()).select(MainActivity.TAB_SETTINGS));
+        v.findViewById(R.id.btnSettings).setOnClickListener(x ->
+                ((com.flock.app.ui.MainActivity) requireActivity()).select(com.flock.app.ui.MainActivity.TAB_SETTINGS));
         v.findViewById(R.id.btnEdit).setOnClickListener(x -> edit());
         v.findViewById(R.id.btnCopyPhone).setOnClickListener(x -> copy(db.profile.phone));
         v.findViewById(R.id.btnCopyId).setOnClickListener(x -> copy("@" + db.profile.id));
@@ -100,11 +101,14 @@ public class ProfileFragment extends Fragment {
                 })
                 .setNegativeButton("لغو", null));
     }
+
     private void downloadInvitation() {
         ContentValues values = new ContentValues();
         values.put(MediaStore.Images.Media.DISPLAY_NAME, "flock_invitation.png");
         values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
-        values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Flock");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Flock");
+        }
 
         Uri imageUri = requireContext().getContentResolver().insert(
                 MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
@@ -117,7 +121,7 @@ public class ProfileFragment extends Fragment {
         }
 
         try (InputStream input = requireContext().getResources().openRawResource(R.raw.flock_invitation);
-            OutputStream output = requireContext().getContentResolver().openOutputStream(imageUri)) {
+             OutputStream output = requireContext().getContentResolver().openOutputStream(imageUri)) {
 
             if (output == null) throw new Exception("Output stream unavailable");
 
