@@ -29,7 +29,7 @@
                     android:background="@drawable/bg_circle_soft"
                     android:padding="10dp"
                     android:src="@drawable/ic_chat"
-                    android:tint="@color/flock_mint_ink" />
+                    app:tint="@color/flock_mint_ink" />
 
                 <TextView
                     style="@style/Flock.Kicker"
@@ -66,7 +66,7 @@
                 android:padding="6dp">
 
                 <LinearLayout style="@style/Flock.Row">
-                    <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_inbox" android:tint="@color/flock_mint_ink" />
+                    <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_inbox" app:tint="@color/flock_mint_ink" />
                     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="پوشه برای هر گفتگو" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="چت‌های مهم را در دسته‌بندی دلخواهت نگه دار." android:textColor="@color/flock_muted" android:textSize="12sp" />
@@ -74,7 +74,7 @@
                 </LinearLayout>
 
                 <LinearLayout style="@style/Flock.Row">
-                    <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_group" android:tint="@color/flock_mint_ink" />
+                    <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_group" app:tint="@color/flock_mint_ink" />
                     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="پیام گروهی، ساده و سریع" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="چند مخاطب را انتخاب کن و یک‌جا پیام بده." android:textColor="@color/flock_muted" android:textSize="12sp" />
@@ -82,7 +82,7 @@
                 </LinearLayout>
 
                 <LinearLayout style="@style/Flock.Row">
-                    <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_shield" android:tint="@color/flock_mint_ink" />
+                    <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_shield" app:tint="@color/flock_mint_ink" />
                     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="فیلتر هوشمند تبلیغات" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="پیام‌های تبلیغاتی به پوشه هرزنامه می‌روند." android:textColor="@color/flock_muted" android:textSize="12sp" />
@@ -90,7 +90,7 @@
                 </LinearLayout>
 
                 <LinearLayout style="@style/Flock.Row">
-                    <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_bell" android:tint="@color/flock_mint_ink" />
+                    <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_bell" app:tint="@color/flock_mint_ink" />
                     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="اعلان فقط برای چیزهای مهم" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="برای پیام‌های تبلیغاتی اعلانی دریافت نمی‌کنی." android:textColor="@color/flock_muted" android:textSize="12sp" />
@@ -98,7 +98,7 @@
                 </LinearLayout>
 
                 <LinearLayout style="@style/Flock.Row">
-                    <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_lock" android:tint="@color/flock_mint_ink" />
+                    <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_lock" app:tint="@color/flock_mint_ink" />
                     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="حریم خصوصی در کنترل تو" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="تنظیمات امنیت و اعلان‌ها همیشه در دسترس‌اند." android:textColor="@color/flock_muted" android:textSize="12sp" />

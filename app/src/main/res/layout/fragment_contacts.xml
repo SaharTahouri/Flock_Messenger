@@ -23,7 +23,7 @@
             android:background="@drawable/bg_compose"
             android:padding="13dp"
             android:src="@drawable/ic_person_add"
-            android:tint="#FFFFFF" />
+            app:tint="#FFFFFF" />
     </LinearLayout>
 
     <!-- shown while the contacts permission is missing -->
@@ -50,7 +50,7 @@
         android:orientation="horizontal"
         android:paddingStart="16dp"
         android:paddingEnd="16dp">
-        <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_search" android:tint="@color/flock_muted" />
+        <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_search" app:tint="@color/flock_muted" />
         <EditText
             android:id="@+id/searchContacts"
             android:layout_width="0dp"
@@ -75,12 +75,12 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:padding="12dp">
-        <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_group" android:tint="@color/flock_mint_ink" />
+        <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_group" app:tint="@color/flock_mint_ink" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="گروه جدید" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="پیام به چند نفر" android:textColor="@color/flock_muted" android:textSize="12sp" />
         </LinearLayout>
-        <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_left" android:tint="@color/flock_quiet" />
+        <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_left" app:tint="@color/flock_quiet" />
     </LinearLayout>
 
     <LinearLayout

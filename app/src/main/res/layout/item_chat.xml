@@ -99,5 +99,5 @@
         android:layout_height="36dp"
         android:padding="8dp"
         android:src="@drawable/ic_more"
-        android:tint="@color/flock_quiet" />
+        app:tint="@color/flock_quiet" />
 </LinearLayout>

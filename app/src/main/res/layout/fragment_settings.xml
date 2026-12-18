@@ -20,7 +20,7 @@
         <TextView style="@style/Flock.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="اعلان‌ها و پیام‌ها" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_card" android:orientation="vertical" android:padding="4dp">
             <LinearLayout style="@style/Flock.Row">
-                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_shield" android:tint="@color/flock_mint_ink" />
+                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_shield" app:tint="@color/flock_mint_ink" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="فیلتر خودکار تبلیغات" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="پیام‌های تبلیغاتی به هرزنامه منتقل شوند." android:textColor="@color/flock_muted" android:textSize="12sp" />
@@ -28,7 +28,7 @@
                 <androidx.appcompat.widget.SwitchCompat android:id="@+id/swSpam" android:layout_width="wrap_content" android:layout_height="wrap_content" android:thumb="@drawable/sw_thumb" app:track="@drawable/sw_track" />
             </LinearLayout>
             <LinearLayout style="@style/Flock.Row">
-                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_bell" android:tint="@color/flock_mint_ink" />
+                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_bell" app:tint="@color/flock_mint_ink" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="بی‌صدا کردن هرزنامه" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="برای پیام‌های این پوشه اعلان نفرست." android:textColor="@color/flock_muted" android:textSize="12sp" />
@@ -36,7 +36,7 @@
                 <androidx.appcompat.widget.SwitchCompat android:id="@+id/swSpamSilent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:thumb="@drawable/sw_thumb" app:track="@drawable/sw_track" />
             </LinearLayout>
             <LinearLayout style="@style/Flock.Row">
-                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_chat" android:tint="@color/flock_mint_ink" />
+                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_chat" app:tint="@color/flock_mint_ink" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="پیش‌نمایش پیام" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="متن پیام در اعلان‌ها نمایش داده شود." android:textColor="@color/flock_muted" android:textSize="12sp" />
@@ -44,70 +44,70 @@
                 <androidx.appcompat.widget.SwitchCompat android:id="@+id/swPreview" android:layout_width="wrap_content" android:layout_height="wrap_content" android:thumb="@drawable/sw_thumb" app:track="@drawable/sw_track" />
             </LinearLayout>
             <LinearLayout android:id="@+id/rowTestAd" style="@style/Flock.Row">
-                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_search" android:tint="@color/flock_mint_ink" />
+                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_search" app:tint="@color/flock_mint_ink" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="آزمایش فیلتر تبلیغات" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="یک پیام نمونه را بررسی و بی‌صدا به هرزنامه منتقل کن." android:textColor="@color/flock_muted" android:textSize="12sp" />
                 </LinearLayout>
-                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_left" android:tint="@color/flock_quiet" />
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_left" app:tint="@color/flock_quiet" />
             </LinearLayout>
         </LinearLayout>
         <TextView style="@style/Flock.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ظاهر و تجربه" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_card" android:orientation="vertical" android:padding="4dp">
             <LinearLayout android:id="@+id/rowTheme" style="@style/Flock.Row">
-                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_palette" android:tint="@color/flock_mint_ink" />
+                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_palette" app:tint="@color/flock_mint_ink" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="پوسته برنامه" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="روشن، با جزئیات نرم و رنگ‌های ملایم" android:textColor="@color/flock_muted" android:textSize="12sp" />
                 </LinearLayout>
                 <TextView android:id="@+id/themeValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:maxWidth="130dp" android:ellipsize="end" android:maxLines="1" android:textColor="@color/flock_mint_ink" android:textSize="12sp" />
-                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_left" android:tint="@color/flock_quiet" />
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_left" app:tint="@color/flock_quiet" />
             </LinearLayout>
             <LinearLayout android:id="@+id/rowLanguage" style="@style/Flock.Row">
-                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_language" android:tint="@color/flock_mint_ink" />
+                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_language" app:tint="@color/flock_mint_ink" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="زبان برنامه" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="زبان نمایش و چینش متن" android:textColor="@color/flock_muted" android:textSize="12sp" />
                 </LinearLayout>
                 <TextView android:id="@+id/langValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:maxWidth="130dp" android:ellipsize="end" android:maxLines="1" android:textColor="@color/flock_mint_ink" android:textSize="12sp" />
-                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_left" android:tint="@color/flock_quiet" />
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_left" app:tint="@color/flock_quiet" />
             </LinearLayout>
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="16dp" android:paddingTop="14dp" android:paddingBottom="2dp" android:text="اعلان‌ها" android:textColor="@color/flock_mint_ink" android:textSize="12sp" android:textStyle="bold" />
             <LinearLayout android:id="@+id/rowSound" style="@style/Flock.Row">
-                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_music" android:tint="@color/flock_mint_ink" />
+                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_music" app:tint="@color/flock_mint_ink" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="صدای اعلان پیام" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="انتخاب آهنگ یا صدای اعلان پیام‌های تازه" android:textColor="@color/flock_muted" android:textSize="12sp" />
                 </LinearLayout>
                 <TextView android:id="@+id/soundValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:maxWidth="130dp" android:ellipsize="end" android:maxLines="1" android:textColor="@color/flock_mint_ink" android:textSize="12sp" />
-                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_left" android:tint="@color/flock_quiet" />
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_left" app:tint="@color/flock_quiet" />
             </LinearLayout>
             <LinearLayout android:id="@+id/rowSoundPreview" style="@style/Flock.Row">
-                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_play" android:tint="@color/flock_mint_ink" />
+                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_play" app:tint="@color/flock_mint_ink" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="پخش صدای انتخاب‌شده" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="شنیدن صدای فعلی اعلان" android:textColor="@color/flock_muted" android:textSize="12sp" />
                 </LinearLayout>
-                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_left" android:tint="@color/flock_quiet" />
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_left" app:tint="@color/flock_quiet" />
             </LinearLayout>
         </LinearLayout>
         <TextView style="@style/Flock.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="امنیت" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_card" android:orientation="vertical" android:padding="4dp">
             <LinearLayout android:id="@+id/rowPrivacy" style="@style/Flock.Row">
-                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_lock" android:tint="@color/flock_mint_ink" />
+                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_lock" app:tint="@color/flock_mint_ink" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="حریم خصوصی و امنیت" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="مدیریت دسترسی‌ها و قفل برنامه" android:textColor="@color/flock_muted" android:textSize="12sp" />
                 </LinearLayout>
-                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_left" android:tint="@color/flock_quiet" />
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_left" app:tint="@color/flock_quiet" />
             </LinearLayout>
             <LinearLayout android:id="@+id/rowBlocked" style="@style/Flock.Row">
-                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_block" android:tint="@color/flock_mint_ink" />
+                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_block" app:tint="@color/flock_mint_ink" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="مخاطبین مسدودشده" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="مدیریت افراد مسدودشده" android:textColor="@color/flock_muted" android:textSize="12sp" />
                 </LinearLayout>
-                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_left" android:tint="@color/flock_quiet" />
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_left" app:tint="@color/flock_quiet" />
             </LinearLayout>
         </LinearLayout>
 

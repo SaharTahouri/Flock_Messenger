@@ -22,7 +22,7 @@
                 android:layout_height="44dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_chat"
-                android:tint="@color/flock_mint_strong" />
+                app:tint="@color/flock_mint_strong" />
         </FrameLayout>
 
         <TextView

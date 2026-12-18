@@ -1,5 +1,6 @@
 package com.flock.app.util;
 
+import android.annotation.SuppressLint;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -23,10 +24,8 @@ import com.flock.app.data.Message;
 import com.flock.app.ui.ChatActivity;
 
 public class Notifier {
-    /** Chat currently on screen: no notification is shown for it. */
     public static String activeChatId = null;
 
-    /** null means silent. */
     public static Uri resolveSound(AppSettings s) {
         if (AppSettings.SOUND_SILENT.equals(s.soundUri)) return null;
         if (AppSettings.SOUND_DEFAULT.equals(s.soundUri) || s.soundUri == null || s.soundUri.isEmpty()) {
@@ -46,14 +45,10 @@ public class Notifier {
                 .setUsage(AudioAttributes.USAGE_NOTIFICATION)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build();
-        ch.setSound(resolveSound(db.settings), attrs); // null uri = silent
+        ch.setSound(resolveSound(db.settings), attrs);
         nm.createNotificationChannel(ch);
     }
 
-    /**
-     * Android does not allow changing the sound of an existing channel,
-     * so a new channel is created every time the user picks another sound.
-     */
     public static void changeSound(Context c, String soundUri, String title) {
         Db db = Db.get(c);
         if (Build.VERSION.SDK_INT >= 26) {
@@ -80,6 +75,7 @@ public class Notifier {
         }
     }
 
+    @SuppressLint("MissingPermission")
     public static void show(Context c, Chat chat, Message m) {
         if (!Perms.hasNotifications(c)) return;
         Db db = Db.get(c);

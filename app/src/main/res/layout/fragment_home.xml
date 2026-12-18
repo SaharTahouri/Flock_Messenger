@@ -16,7 +16,7 @@
             style="@style/Flock.IconButton"
             android:layout_gravity="start|center_vertical"
             android:src="@drawable/ic_search"
-            android:tint="@color/flock_ink2" />
+            app:tint="@color/flock_ink2" />
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -33,7 +33,7 @@
             style="@style/Flock.IconButton"
             android:layout_gravity="end|center_vertical"
             android:src="@drawable/ic_person"
-            android:tint="@color/flock_ink2" />
+            app:tint="@color/flock_ink2" />
     </FrameLayout>
 
     <LinearLayout
@@ -64,7 +64,7 @@
             android:background="@drawable/bg_compose"
             android:padding="13dp"
             android:src="@drawable/ic_edit"
-            android:tint="#FFFFFF" />
+            app:tint="#FFFFFF" />
     </LinearLayout>
 
     <LinearLayout
@@ -76,7 +76,7 @@
         android:orientation="horizontal"
         android:paddingStart="16dp"
         android:paddingEnd="16dp">
-        <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_search" android:tint="@color/flock_muted" />
+        <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_search" app:tint="@color/flock_muted" />
         <EditText
             android:id="@+id/searchChats"
             android:layout_width="0dp"
@@ -139,7 +139,7 @@
             android:gravity="center_horizontal"
             android:orientation="vertical"
             android:visibility="gone">
-            <ImageView android:layout_width="64dp" android:layout_height="64dp" android:background="@drawable/bg_circle_soft" android:padding="18dp" android:src="@drawable/ic_chat" android:tint="@color/flock_mint_ink" />
+            <ImageView android:layout_width="64dp" android:layout_height="64dp" android:background="@drawable/bg_circle_soft" android:padding="18dp" android:src="@drawable/ic_chat" app:tint="@color/flock_mint_ink" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="اینجا هنوز گفتگویی نیست" android:textColor="@color/flock_ink" android:textSize="15sp" android:textStyle="bold" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="با یک پیام تازه شروع کن." android:textColor="@color/flock_muted" android:textSize="13sp" />
         </LinearLayout>

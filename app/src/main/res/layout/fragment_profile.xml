@@ -22,7 +22,7 @@
                 <TextView style="@style/Flock.Kicker" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="حساب کاربری" />
                 <TextView style="@style/Flock.Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="پروفایل من" />
             </LinearLayout>
-            <ImageView android:id="@+id/btnSettings" style="@style/Flock.IconButton" android:src="@drawable/ic_settings" android:tint="@color/flock_ink2" />
+            <ImageView android:id="@+id/btnSettings" style="@style/Flock.IconButton" android:src="@drawable/ic_settings" app:tint="@color/flock_ink2" />
         </LinearLayout>
 
         <LinearLayout
@@ -49,32 +49,32 @@
             android:padding="4dp">
 
             <LinearLayout style="@style/Flock.Row">
-                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_phone" android:tint="@color/flock_mint_ink" />
+                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_phone" app:tint="@color/flock_mint_ink" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="شماره تلفن" android:textColor="@color/flock_muted" android:textSize="11sp" />
                     <TextView android:id="@+id/phone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layoutDirection="ltr" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
                 </LinearLayout>
-                <ImageView android:id="@+id/btnCopyPhone" android:layout_width="38dp" android:layout_height="38dp" android:padding="9dp" android:src="@drawable/ic_copy" android:tint="@color/flock_muted" />
+                <ImageView android:id="@+id/btnCopyPhone" android:layout_width="38dp" android:layout_height="38dp" android:padding="9dp" android:src="@drawable/ic_copy" app:tint="@color/flock_muted" />
             </LinearLayout>
 
             <LinearLayout style="@style/Flock.Row">
-                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_at" android:tint="@color/flock_mint_ink" />
+                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_at" app:tint="@color/flock_mint_ink" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="شناسه" android:textColor="@color/flock_muted" android:textSize="11sp" />
                     <TextView android:id="@+id/userId2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layoutDirection="ltr" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
                 </LinearLayout>
-                <ImageView android:id="@+id/btnCopyId" android:layout_width="38dp" android:layout_height="38dp" android:padding="9dp" android:src="@drawable/ic_copy" android:tint="@color/flock_muted" />
+                <ImageView android:id="@+id/btnCopyId" android:layout_width="38dp" android:layout_height="38dp" android:padding="9dp" android:src="@drawable/ic_copy" app:tint="@color/flock_muted" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/rowStats"
                 style="@style/Flock.Row">
-                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_chart" android:tint="@color/flock_mint_ink" />
+                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_chart" app:tint="@color/flock_mint_ink" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="آمار پیام‌ها" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="نمودار پیام‌های ارسالی و دریافتی با مخاطبین" android:textColor="@color/flock_muted" android:textSize="12sp" />
                 </LinearLayout>
-                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_left" android:tint="@color/flock_quiet" />
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_left" app:tint="@color/flock_quiet" />
             </LinearLayout>
 
             <TextView
@@ -97,7 +97,7 @@
                     <ImageView
                         style="@style/Flock.RowIcon"
                         android:src="@drawable/ic_chat"
-                        android:tint="@color/flock_mint_ink" />
+                        app:tint="@color/flock_mint_ink" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -126,7 +126,7 @@
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:src="@drawable/ic_chevron_left"
-                        android:tint="@color/flock_quiet" />
+                        app:tint="@color/flock_quiet" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -136,7 +136,7 @@
                     <ImageView
                         style="@style/Flock.RowIcon"
                         android:src="@drawable/ic_chat"
-                        android:tint="@color/flock_mint_ink" />
+                        app:tint="@color/flock_mint_ink" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -165,13 +165,13 @@
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:src="@drawable/ic_chevron_left"
-                        android:tint="@color/flock_quiet" />
+                        app:tint="@color/flock_quiet" />
                 </LinearLayout>
 
             </LinearLayout>
 
             <LinearLayout style="@style/Flock.Row">
-                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_info" android:tint="@color/flock_mint_ink" />
+                <ImageView style="@style/Flock.RowIcon" android:src="@drawable/ic_info" app:tint="@color/flock_mint_ink" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="عضویت در فلوک" android:textColor="@color/flock_muted" android:textSize="11sp" />
                     <TextView android:id="@+id/joined" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/flock_ink" android:textSize="14sp" android:textStyle="bold" />

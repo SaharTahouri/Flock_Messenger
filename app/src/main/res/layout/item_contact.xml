@@ -31,7 +31,7 @@
         android:layout_width="20dp"
         android:layout_height="20dp"
         android:src="@drawable/ic_chevron_left"
-        android:tint="@color/flock_quiet" />
+        app:tint="@color/flock_quiet" />
 
     <CheckBox
         android:id="@+id/check"
