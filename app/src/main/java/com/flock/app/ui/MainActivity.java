@@ -103,10 +103,4 @@ public class MainActivity extends BaseActivity {
             ((TextView) findViewById(textIds[i])).setTextColor(color);
         }
     }
-
-    @Override
-    public void onBackPressed() {
-        if (current != TAB_HOME) select(TAB_HOME);
-        else super.onBackPressed();
-    }
 }
