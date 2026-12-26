@@ -235,7 +235,7 @@ jobs:
           fi
 
           if [[ "$ROTATE" == true || ( -z "$SAVED_BUNDLE" && -z "$LEGACY_KEYSTORE" && -z "$LEGACY_STORE_PASSWORD" && -z "$LEGACY_ALIAS" && -z "$LEGACY_KEY_PASSWORD" ) ]]; then
-            if [[ -z "$GH_TOKEN" ]]; then
+            if [[ -z "$GH_TOKEN" && "$ROTATE" == true ]]; then
               echo '::error::Set ANDROID_SIGNING_TOKEN in the android-signing environment before generating or rotating a signing key.'
               exit 1
             fi
@@ -248,7 +248,12 @@ jobs:
               -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD \
               -keyalg RSA -keysize 3072 -sigalg SHA256withRSA -validity 10000 \
               -dname 'CN=Flock Android Release, O=Flock'
-            new_key=true
+            if [[ -n "$GH_TOKEN" ]]; then
+              new_key=true
+            else
+              echo 'TEMP_KEY=true' >> "$GITHUB_ENV"
+              echo '::warning::Signed with a temporary key that is not saved. Uninstall the previous build before installing this one.'
+            fi
           elif [[ -n "$SAVED_BUNDLE" ]]; then
             # One atomic environment secret contains the encrypted keystore and credentials.
             printf '%s' "$SAVED_BUNDLE" > "$bundle"
@@ -372,6 +377,10 @@ jobs:
           fi
 
           notes="Signed Android APK for direct installation, signed AAB, and SHA-256 checksums. APK signing certificate details are attached. Built from $GITHUB_SHA."
+          if [[ "${TEMP_KEY:-false}" == true ]]; then
+            if [[ " ${flags[*]} " != *' --prerelease '* ]]; then flags+=(--prerelease); fi
+            notes="TEST BUILD signed with a temporary key. Uninstall any previous build first (this erases app data). Do not upload the AAB to Google Play. $notes"
+          fi
           if [[ "$SDK" != 37 ]]; then
             if [[ " ${flags[*]} " != *' --prerelease '* ]]; then flags+=(--prerelease); fi
             notes="$notes Compatibility export: compileSdk and targetSdk API $SDK, not API 37."
