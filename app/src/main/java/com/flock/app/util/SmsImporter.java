@@ -26,7 +26,7 @@ import java.util.concurrent.Executors;
 /**
  * Imports the messages that are already on the phone (inbox + sent box) into the Flock database.
  * New messages are handled by SmsReceiver -> IncomingHandler.
- *
+ 
  * Imported messages get the id "sms_<system id>", so running the import twice never duplicates them.
  */
 public class SmsImporter {
