@@ -95,38 +95,23 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      - name: Verify and repair Gradle 9.1.0 distribution checksum
+      - name: Verify Gradle 9.6.0 distribution settings
         shell: bash
         run: |
           set -euo pipefail
           properties=gradle/wrapper/gradle-wrapper.properties
-          old='bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01'
-          candidate='a17ddd85a26b6a7f5ddb71ff8b05fc5104c0202c6e64782429790c933686c806'
-          expected_url='distributionUrl=https\://services.gradle.org/distributions/gradle-9.1.0-bin.zip'
+          expected_url='distributionUrl=https\://services.gradle.org/distributions/gradle-9.6.0-bin.zip'
+          expected_sum='distributionSha256Sum=bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01'
           # Drop CRLF endings and trailing whitespace, which break exact-line matching.
           sed -i 's/[[:space:]]*$//' "$properties"
-          grep -Fxq "$expected_url" "$properties" || {
-            echo '::error::Unexpected Gradle distribution URL. Review the wrapper configuration.'
-            echo "Expected: $expected_url"
-            echo "Found:    $(grep 'distributionUrl' "$properties" || echo '(no distributionUrl line)')"
-            exit 1
-          }
-          official=$(curl --fail --silent --show-error --location \
-            --proto '=https' --proto-redir '=https' --retry 3 \
-            'https://services.gradle.org/distributions/gradle-9.1.0-bin.zip.sha256' | tr -d '[:space:]')
-          if [[ "$official" != "$candidate" ]]; then
-            echo '::error::Official Gradle checksum does not match the candidate. Refusing to modify verification.'
-            exit 1
-          fi
-          current=$(sed -n 's/^distributionSha256Sum=//p' "$properties")
-          if [[ "$current" == "$old" ]]; then
-            sed -i "s/^distributionSha256Sum=$old$/distributionSha256Sum=$official/" "$properties"
-            echo '::notice::Repaired the known incorrect Gradle checksum in the CI checkout after independent verification.'
-          elif [[ "$current" != "$official" ]]; then
-            echo '::error::Unexpected pinned Gradle checksum; review manually.'
-            exit 1
-          fi
-          grep -Fxq "distributionSha256Sum=$official" "$properties"
+          for expected in "$expected_url" "$expected_sum"; do
+            grep -Fxq "$expected" "$properties" || {
+              echo '::error::Unexpected Gradle wrapper setting. Review the wrapper configuration.'
+              echo "Expected: $expected"
+              echo "Found:    $(grep "^${expected%%=*}=" "$properties" || echo '(missing)')"
+              exit 1
+            }
+          done
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
